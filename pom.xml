@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Maven POM 文件 (Project Object Model)
+    定义了项目的基本信息、依赖管理和构建配置
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <!-- 使用 Maven 4.0.0 的 POM 模型版本 -->
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- ========== 项目基本信息 ========== -->
+    <!-- groupId: 项目组织/公司域名倒序，作为项目的全局唯一标识 -->
+    <groupId>com.aftersales</groupId>
+    <!-- artifactId: 项目名称，打包后会变成 commentback.war -->
+    <artifactId>commentback</artifactId>
+    <!-- version: 项目版本，SNAPSHOT 表示快照版(开发中) -->
+    <version>1.0-SNAPSHOT</version>
+    <!-- packaging: 打包方式，war 表示 Web 应用 -->
+    <packaging>war</packaging>
+    <name>commentback</name>
+    <description>售后系统后端服务</description>
+
+    <!-- ========== 全局属性配置 ========== -->
+    <!-- 方便统一管理版本号和编译参数 -->
+    <properties>
+        <!-- 指定源代码编译的 JDK 版本 -->
+        <maven.compiler.source>1.8</maven.compiler.source>
+        <!-- 指定编译生成的字节码兼容的 JDK 版本 -->
+        <maven.compiler.target>1.8</maven.compiler.target>
+        <!-- 项目全局字符编码，防止中文乱码 -->
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <!-- ========== 依赖列表 ========== -->
+    <dependencies>
+
+        <!--
+            Servlet API: Java Web 的基础规范
+            所有 Servlet/Filter 都依赖它
+            scope=provided 表示运行时由 Tomcat 等容器提供，打包时不需要包含
+        -->
+        <dependency>
+            <groupId>javax.servlet</groupId>
+            <artifactId>javax.servlet-api</artifactId>
+            <version>4.0.1</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!--
+            JSP API: JSP 页面开发支持
+            同样由 Web 容器提供
+        -->
+        <dependency>
+            <groupId>javax.servlet.jsp</groupId>
+            <artifactId>javax.servlet.jsp-api</artifactId>
+            <version>2.3.3</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!--
+            Gson: Google 出品的 JSON 库
+            用于 Java 对象 和 JSON 字符串的互转
+            配合你的 JsonUtil 使用，方便 Servlet 返回 JSON 响应
+        -->
+        <dependency>
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
+            <version>2.10.1</version>
+        </dependency>
+
+        <!--
+            MySQL 驱动: 让 Java 程序能连接 MySQL 数据库
+            如果是 MySQL 5.x，版本改用 5.1.49
+        -->
+        <dependency>
+            <groupId>mysql</groupId>
+            <artifactId>mysql-connector-java</artifactId>
+            <version>8.0.33</version>
+        </dependency>
+
+        <!--
+            Commons DbUtils: Apache 出品的 JDBC 简化工具库
+            封装了查询、更新操作，避免手写大量 try-catch 和 ResultSet 遍历代码
+            配合你的 DAO 层使用
+        -->
+        <dependency>
+            <groupId>commons-dbutils</groupId>
+            <artifactId>commons-dbutils</artifactId>
+            <version>1.7</version>
+        </dependency>
+
+        <!--
+            Druid: 阿里巴巴开源的数据库连接池
+            管理数据库连接的创建、复用和销毁，性能好且有监控功能
+            替代 DriverManager.getConnection() 的传统写法
+        -->
+        <dependency>
+            <groupId>com.alibaba</groupId>
+            <artifactId>druid</artifactId>
+            <version>1.2.20</version>
+        </dependency>
+
+        <!--
+            Commons FileUpload: Apache 出品的文件上传组件
+            用于处理 multipart/form-data 类型的表单上传
+            比如工单里上传图片/附件
+        -->
+        <dependency>
+            <groupId>commons-fileupload</groupId>
+            <artifactId>commons-fileupload</artifactId>
+            <version>1.5</version>
+        </dependency>
+
+        <!--
+            SLF4J: 日志门面接口
+            定义了统一的日志 API，底层实现可以灵活切换(log4j/logback/simple)
+            让代码不再到处写 System.out.println
+        -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>1.7.36</version>
+        </dependency>
+        <!-- SLF4J 的简单实现，输出到控制台，适合开发阶段用 -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-simple</artifactId>
+            <version>1.7.36</version>
+        </dependency>
+
+        <!--
+            JUnit 4: 单元测试框架
+            scope=test 表示只在测试代码中可用，打包时不会带进去
+            用来给 Service/DAO 层写测试用例
+        -->
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <version>4.13.2</version>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+    <!-- ========== 构建配置 ========== -->
+    <build>
+        <!-- 设置打包后的 WAR 文件名，去掉版本号 -->
+        <finalName>commentback</finalName>
+        <plugins>
+
+            <!--
+                maven-compiler-plugin: 编译插件
+                强制指定 JDK 版本和编码，避免不同环境编译不一致
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.11.0</version>
+                <configuration>
+                    <source>1.8</source>
+                    <target>1.8</target>
+                    <encoding>UTF-8</encoding>
+                </configuration>
+            </plugin>
+
+            <!--
+                maven-war-plugin: WAR 打包插件
+                failOnMissingWebXml=false 表示即使没有 web.xml 也不报错
+                支持 Servlet 3.0+ 使用注解(@WebServlet)方式配置
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-war-plugin</artifactId>
+                <version>3.4.0</version>
+                <configuration>
+                    <failOnMissingWebXml>false</failOnMissingWebXml>
+                </configuration>
+            </plugin>
+
+        </plugins>
+    </build>
+
+</project>
