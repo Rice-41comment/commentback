@@ -25,11 +25,8 @@
     <!-- ========== 全局属性配置 ========== -->
     <!-- 方便统一管理版本号和编译参数 -->
     <properties>
-        <!-- 指定源代码编译的 JDK 版本 -->
-        <maven.compiler.source>1.8</maven.compiler.source>
-        <!-- 指定编译生成的字节码兼容的 JDK 版本 -->
-        <maven.compiler.target>1.8</maven.compiler.target>
-        <!-- 项目全局字符编码，防止中文乱码 -->
+        <maven.compiler.source>25</maven.compiler.source>
+        <maven.compiler.target>25</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
@@ -159,8 +156,8 @@
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.11.0</version>
                 <configuration>
-                    <source>1.8</source>
-                    <target>1.8</target>
+                    <source>25</source>
+                    <target>25</target>
                     <encoding>UTF-8</encoding>
                 </configuration>
             </plugin>
@@ -176,6 +173,38 @@
                 <version>3.4.0</version>
                 <configuration>
                     <failOnMissingWebXml>false</failOnMissingWebXml>
+                </configuration>
+            </plugin>
+
+            <!--
+                cargo-maven3-plugin: 自动下载并运行 Tomcat 9
+                命令: mvn cargo:run
+                访问: http://localhost:8080/commentback/
+            -->
+            <plugin>
+                <groupId>org.codehaus.cargo</groupId>
+                <artifactId>cargo-maven3-plugin</artifactId>
+                <version>1.10.13</version>
+                <configuration>
+                    <container>
+                        <containerId>tomcat9x</containerId>
+                        <type>embedded</type>
+                    </container>
+                    <configuration>
+                        <properties>
+                            <cargo.servlet.port>8080</cargo.servlet.port>
+                        </properties>
+                    </configuration>
+                    <deployables>
+                        <deployable>
+                            <groupId>com.aftersales</groupId>
+                            <artifactId>commentback</artifactId>
+                            <type>war</type>
+                            <properties>
+                                <context>/commentback</context>
+                            </properties>
+                        </deployable>
+                    </deployables>
                 </configuration>
             </plugin>
 
